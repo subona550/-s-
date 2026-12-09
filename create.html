@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>কাজ দিন • Micro Task Pro</title>
+  <link rel="preconnect" href="https://telegram.org" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://tg-task-api-9ea7.mh3755904.workers.dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body data-page="create">
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="brand-dot"></span> <span class="animated-gradient-text">কাজ দিন</span></div>
+    <div class="balance-pill js-balance">৳ 0.00</div>
+  </header>
+
+  <main class="container">
+    <div class="news-ticker">
+      <span class="ticker-badge">নোটিশ</span>
+      <div class="ticker-wrap">
+        <span class="ticker-text js-news-ticker">লোড হচ্ছে...</span>
+      </div>
+    </div>
+
+    <section id="bot-verify-banner" class="card security-notice-box ads-shortcut-row hidden-box">
+      <div class="small-desc text-warning-bold">নতুন কাজ দিতে বট /start ভেরিফাই করুন</div>
+      <button type="button" class="btn btn-sm btn-auto" onclick="openBotVerifyModal()">ভেরিফাই →</button>
+    </section>
+
+    <section class="card reveal-card">
+      <div class="section-title animated-gradient-text">নতুন কাজ পোস্ট করুন</div>
+
+      <form id="create-task-form">
+        <div class="two-col">
+          <div class="form-group">
+            <label for="task-platform">প্ল্যাটফর্ম</label>
+            <select id="task-platform" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="task-action">কাজের ধরন</label>
+            <select id="task-action" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-title">কাজের টাইটেল</label>
+          <input type="text" id="task-title" class="form-control" placeholder="যেমন: আমার ইউটিউব চ্যানেল সাবস্ক্রাইব করুন" required>
+        </div>
+
+        <div class="form-group">
+          <label for="task-url">কাজের লিংক (URL)</label>
+          <input type="text" id="task-url" class="form-control" placeholder="https://..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="task-reward">প্রতি কাজের রেট (৳) <span id="reward-range-hint" class="small-desc"></span></label>
+          <div class="stepper-row">
+            <button type="button" id="btn-reward-minus" class="btn btn-outline btn-sm btn-auto">−</button>
+            <input type="number" id="task-reward" class="form-control" step="any" min="1" value="1" required>
+            <button type="button" id="btn-reward-plus" class="btn btn-outline btn-sm btn-auto">+</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label for="task-quantity">মোট ওয়ার্কার সংখ্যা</label>
+            <input type="number" id="task-quantity" class="form-control" min="1" value="10" required>
+          </div>
+          <div class="form-group">
+            <label for="task-min-proofs">মোট প্রুফ (মিনিমাম ২)</label>
+            <input type="number" id="task-min-proofs" class="form-control" min="2" max="10" value="2" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-min-images">কতটি স্ক্রিনশট বাধ্যতামূলক?</label>
+          <input type="number" id="task-min-images" class="form-control" min="1" max="10" value="1" required>
+        </div>
+
+        <div class="form-group">
+          <label for="task-proof-note">প্রুফ হিসেবে কী দিতে হবে?</label>
+          <textarea id="task-proof-note" class="form-control" rows="2" placeholder="যেমন: সাবস্ক্রাইব করার স্ক্রিনশট ও আপনার চ্যানেলের নাম দিন" required></textarea>
+        </div>
+
+        <div class="cost-box">
+          <span>মোট খরচ হবে:</span>
+          <span id="total-cost" class="cost-value">৳ 10.00</span>
+        </div>
+
+        <button type="submit" id="create-task-submit" class="btn">কাজ পাবলিশ করুন</button>
+      </form>
+    </section>
+
+    <div class="section-title animated-gradient-text">আমার দেওয়া কাজগুলো</div>
+    <div id="my-tasks-container"></div>
+  </main>
+
+  <nav class="bottom-nav"></nav>
+
+  <!-- বট ভেরিফিকেশন মডাল -->
+  <div id="bot-verify-modal" class="modal">
+    <div class="modal-card">
+      <div class="section-title animated-gradient-text">বট ভেরিফিকেশন</div>
+      <p class="small-desc form-group">নিরাপদ লেনদেন ও কাজের পেমেন্ট নিশ্চিত করতে আমাদের টেলিগ্রাম বটটি /start করুন।</p>
+      <div class="form-group">
+        <button type="button" class="btn" onclick="verifyViaWriteAccess()">ইনস্ট্যান্ট ভেরিফাই</button>
+      </div>
+      <div class="form-group">
+        <button type="button" class="btn btn-outline" onclick="openBotChatStart()">বটে গিয়ে /start করুন</button>
+      </div>
+      <div class="two-col">
+        <button type="button" class="btn btn-success btn-sm" onclick="recheckBotStartedStatus(this)">রিচেক করুন</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeBotVerifyModal()">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- কনফার্ম মডাল -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-card">
+      <div id="confirm-title" class="section-title">নিশ্চিত করুন</div>
+      <div id="confirm-message" class="small-desc form-group"></div>
+      <div class="two-col">
+        <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">না</button>
+        <button type="button" id="confirm-ok" class="btn btn-sm">হ্যাঁ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- প্রম্পট মডাল -->
+  <div id="prompt-modal" class="modal">
+    <div class="modal-card">
+      <div id="prompt-title" class="section-title">তথ্য দিন</div>
+      <div id="prompt-message" class="small-desc form-group"></div>
+      <div class="form-group">
+        <input type="text" id="prompt-input" class="form-control">
+      </div>
+      <div class="two-col">
+        <button type="button" id="prompt-cancel" class="btn btn-outline btn-sm">বাতিল</button>
+        <button type="button" id="prompt-ok" class="btn btn-sm">সাবমিট</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>

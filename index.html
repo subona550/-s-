@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>হোম • Micro Task Pro</title>
+  <link rel="preconnect" href="https://telegram.org" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://tg-task-api-9ea7.mh3755904.workers.dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body data-page="home">
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="brand-dot"></span> <span class="animated-gradient-text">Micro Task</span></div>
+    <div class="balance-pill js-balance">৳ 0.00</div>
+  </header>
+
+  <main class="container">
+    <div class="news-ticker">
+      <span class="ticker-badge">নোটিশ</span>
+      <div class="ticker-wrap">
+        <span class="ticker-text js-news-ticker">লোড হচ্ছে...</span>
+      </div>
+    </div>
+
+    <section id="bot-verify-banner" class="card security-notice-box ads-shortcut-row hidden-box">
+      <div class="small-desc text-warning-bold">কাজ ও উইথড্র করতে বট /start ভেরিফাই করুন</div>
+      <button type="button" class="btn btn-sm btn-auto" onclick="openBotVerifyModal()">ভেরিফাই →</button>
+    </section>
+
+    <section class="card hero-card reveal-card">
+      <div class="user-row">
+        <div id="user-avatar" class="avatar">U</div>
+        <div>
+          <div id="user-name" class="animated-gradient-text">লোড হচ্ছে...</div>
+          <div id="user-username" class="small-desc">@username</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-done" class="stat-num">0</div>
+          <div class="stat-label">সর্বমোট কাজ সম্পন্ন</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-created" class="stat-num">0</div>
+          <div class="stat-label">আমার দেওয়া কাজ</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-commission" class="stat-num">৳ 0.00</div>
+          <div class="stat-label">রেফার কমিশন আয়</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-active" class="stat-num">0</div>
+          <div class="stat-label">চলমান কাজ</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="support-channel-bar" class="two-col hidden-box form-group"></div>
+
+    <section id="home-ads-shortcut" class="card reveal-card"></section>
+
+    <section id="home-referral-card" class="card reveal-card">
+      <div class="section-title">
+        <span class="animated-gradient-text" data-i18n="refer_title">সদস্য রেফার করুন</span>
+        <span id="commission-rate-badge" class="status-pill status-approved">10%</span>
+      </div>
+      <p class="small-desc form-group">আপনার লিংকে কেউ জয়েন করে কাজ করলে আজীবন <b id="commission-text">10%</b> কমিশন পাবেন।</p>
+      <div class="stepper-row">
+        <input type="text" id="referral-link" class="form-control" readonly>
+        <button type="button" id="copy-ref-btn" class="btn btn-sm btn-auto" data-i18n="copy_btn">কপি</button>
+      </div>
+    </section>
+
+    <section class="card reveal-card">
+      <div class="section-title animated-gradient-text">আয়ের ক্যাটাগরি</div>
+      <div class="platform-grid-4"></div>
+    </section>
+
+    <div class="section-title">
+      <span class="animated-gradient-text">সাম্প্রতিক কাজসমূহ</span>
+      <a href="tasks.html" class="small-desc text-success-bold">সব দেখুন →</a>
+    </div>
+    <div id="recent-tasks-list"></div>
+  </main>
+
+  <nav class="bottom-nav"></nav>
+
+  <!-- বট ভেরিফিকেশন মডাল -->
+  <div id="bot-verify-modal" class="modal">
+    <div class="modal-card">
+      <div class="section-title animated-gradient-text">বট ভেরিফিকেশন</div>
+      <p class="small-desc form-group">নিরাপদ লেনদেন ও কাজের পেমেন্ট নিশ্চিত করতে আমাদের টেলিগ্রাম বটটি /start করুন।</p>
+      <div class="form-group">
+        <button type="button" class="btn" onclick="verifyViaWriteAccess()">ইনস্ট্যান্ট ভেরিফাই</button>
+      </div>
+      <div class="form-group">
+        <button type="button" class="btn btn-outline" onclick="openBotChatStart()">বটে গিয়ে /start করুন</button>
+      </div>
+      <div class="two-col">
+        <button type="button" class="btn btn-success btn-sm" onclick="recheckBotStartedStatus(this)">রিচেক করুন</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeBotVerifyModal()">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- কনফার্ম মডাল -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-card">
+      <div id="confirm-title" class="section-title">নিশ্চিত করুন</div>
+      <div id="confirm-message" class="small-desc form-group"></div>
+      <div class="two-col">
+        <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">না</button>
+        <button type="button" id="confirm-ok" class="btn btn-sm">হ্যাঁ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- প্রম্পট মডাল -->
+  <div id="prompt-modal" class="modal">
+    <div class="modal-card">
+      <div id="prompt-title" class="section-title">তথ্য দিন</div>
+      <div id="prompt-message" class="small-desc form-group"></div>
+      <div class="form-group">
+        <input type="text" id="prompt-input" class="form-control">
+      </div>
+      <div class="two-col">
+        <button type="button" id="prompt-cancel" class="btn btn-outline btn-sm">বাতিল</button>
+        <button type="button" id="prompt-ok" class="btn btn-sm">সাবমিট</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>

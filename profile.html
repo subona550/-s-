@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>উইথড্র • Micro Task Pro</title>
+  <link rel="preconnect" href="https://telegram.org" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://tg-task-api-9ea7.mh3755904.workers.dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body data-page="profile">
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="brand-dot"></span> <span class="animated-gradient-text" data-i18n="nav_profile">উইথড্র</span></div>
+    <div class="balance-pill js-balance">৳ 0.00</div>
+  </header>
+
+  <main class="container">
+    <div class="news-ticker">
+      <span class="ticker-badge">নোটিশ</span>
+      <div class="ticker-wrap">
+        <span class="ticker-text js-news-ticker">লোড হচ্ছে...</span>
+      </div>
+    </div>
+
+    <section id="bot-verify-banner" class="card security-notice-box ads-shortcut-row hidden-box">
+      <div class="small-desc text-warning-bold">টাকা উত্তোলন করতে বট /start ভেরিফাই করুন</div>
+      <button type="button" class="btn btn-sm btn-auto" onclick="openBotVerifyModal()">ভেরিফাই →</button>
+    </section>
+
+    <section class="card hero-card reveal-card">
+      <div class="user-row">
+        <div id="profile-avatar" class="avatar">U</div>
+        <div class="tx-info">
+          <div id="profile-name" class="animated-gradient-text">লোড হচ্ছে...</div>
+          <div id="profile-id" class="small-desc">ID: —</div>
+          <div id="profile-bot-status"></div>
+        </div>
+      </div>
+      <div class="wallet-hero-bal">
+        <div class="hero-label small-desc">বর্তমান ব্যালেন্স</div>
+        <div class="stat-num js-balance">৳ 0.00</div>
+      </div>
+    </section>
+
+    <div class="tab-switch">
+      <button type="button" class="tab-btn active" data-wallet-tab="withdraw">টাকা উত্তোলন</button>
+      <button type="button" class="tab-btn" data-wallet-tab="deposit">ডিপোজিট</button>
+    </div>
+
+    <!-- উইথড্র ট্যাব -->
+    <div id="tab-withdraw">
+      <section class="card reveal-card">
+        <form id="withdraw-form">
+          <div class="form-group">
+            <label for="wd-method">উইথড্র মেথড</label>
+            <select id="wd-method" class="form-control" required>
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Mobile Recharge">Mobile Recharge</option>
+              <option value="TON / USDT">TON / USDT</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="wd-amount">পরিমাণ (৳)</label>
+            <input type="number" id="wd-amount" class="form-control" step="any" required>
+            <div id="withdraw-limit-hint" class="small-desc"></div>
+            <div id="withdraw-fee-hint" class="small-desc text-warning-bold"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="wd-account">আপনার নম্বর / রিচার্জ / USDT ওয়ালেট</label>
+            <input type="text" id="wd-account" class="form-control" placeholder="017XXXXXXXX" required>
+          </div>
+
+          <button type="submit" id="wd-submit-btn" class="btn">উইথড্র রিকোয়েস্ট পাঠান</button>
+        </form>
+      </section>
+
+      <section class="card reveal-card">
+        <div class="section-title animated-gradient-text">উইথড্র ইতিহাস</div>
+        <div id="my-withdrawals-list"></div>
+      </section>
+    </div>
+
+    <!-- ডিপোজিট ট্যাব -->
+    <div id="tab-deposit" class="hidden-box">
+      <section class="card reveal-card">
+        <form id="deposit-form">
+          <div class="form-group">
+            <label for="dep-method">পেমেন্ট মেথড</label>
+            <select id="dep-method" class="form-control" required>
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="TON / USDT">TON / USDT</option>
+            </select>
+          </div>
+
+          <div id="deposit-methods-info" class="info-box deposit-selected-box"></div>
+
+          <div class="form-group">
+            <label for="dep-amount">পরিমাণ (৳)</label>
+            <input type="number" id="dep-amount" class="form-control" step="any" required>
+            <div id="deposit-limit-hint" class="small-desc"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="dep-sender">যে নম্বর/ওয়ালেট থেকে পাঠিয়েছেন</label>
+            <input type="text" id="dep-sender" class="form-control" placeholder="017XXXXXXXX" required>
+          </div>
+
+          <div class="form-group">
+            <label for="dep-trx">Transaction ID (TrxID / Hash)</label>
+            <input type="text" id="dep-trx" class="form-control" placeholder="TrxID লিখুন..." required>
+          </div>
+
+          <button type="submit" id="dep-submit-btn" class="btn btn-success">ডিপোজিট রিকোয়েস্ট পাঠান</button>
+        </form>
+      </section>
+
+      <section class="card reveal-card">
+        <div class="section-title animated-gradient-text">ডিপোজিট ইতিহাস</div>
+        <div id="my-deposits-list"></div>
+      </section>
+    </div>
+
+    <section class="card reveal-card">
+      <div class="section-title animated-gradient-text">পেমেন্ট প্রুফ</div>
+      <div id="history-container"></div>
+    </section>
+
+    <section id="profile-support-card" class="card reveal-card hidden-box">
+      <div class="section-title animated-gradient-text">সাপোর্ট ও চ্যানেল</div>
+      <div id="profile-support-links" class="two-col"></div>
+    </section>
+
+    <!-- শুধুমাত্র অ্যাডমিন হলে app.js থেকে এই কার্ডটি চালু হবে -->
+    <section id="admin-entry-card" class="card hero-card admin-entry-card reveal-card hidden-box"></section>
+  </main>
+
+  <nav class="bottom-nav"></nav>
+
+  <!-- বট ভেরিফিকেশন মডাল -->
+  <div id="bot-verify-modal" class="modal">
+    <div class="modal-card">
+      <div class="section-title animated-gradient-text">বট ভেরিফিকেশন</div>
+      <p class="small-desc form-group">নিরাপদ লেনদেন ও কাজের পেমেন্ট নিশ্চিত করতে আমাদের টেলিগ্রাম বটটি /start করুন।</p>
+      <div class="form-group">
+        <button type="button" class="btn" onclick="verifyViaWriteAccess()">ইনস্ট্যান্ট ভেরিফাই</button>
+      </div>
+      <div class="form-group">
+        <button type="button" class="btn btn-outline" onclick="openBotChatStart()">বটে গিয়ে /start করুন</button>
+      </div>
+      <div class="two-col">
+        <button type="button" class="btn btn-success btn-sm" onclick="recheckBotStartedStatus(this)">রিচেক করুন</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeBotVerifyModal()">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- কনফার্ম মডাল -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-card">
+      <div id="confirm-title" class="section-title">নিশ্চিত করুন</div>
+      <div id="confirm-message" class="small-desc form-group"></div>
+      <div class="two-col">
+        <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">না</button>
+        <button type="button" id="confirm-ok" class="btn btn-sm">হ্যাঁ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- প্রম্পট মডাল -->
+  <div id="prompt-modal" class="modal">
+    <div class="modal-card">
+      <div id="prompt-title" class="section-title">তথ্য দিন</div>
+      <div id="prompt-message" class="small-desc form-group"></div>
+      <div class="form-group">
+        <input type="text" id="prompt-input" class="form-control">
+      </div>
+      <div class="two-col">
+        <button type="button" id="prompt-cancel" class="btn btn-outline btn-sm">বাতিল</button>
+        <button type="button" id="prompt-ok" class="btn btn-sm">সাবমিট</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
