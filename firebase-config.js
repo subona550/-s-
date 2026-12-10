@@ -12,7 +12,7 @@ firebase.initializeApp(firebaseConfig);
 const rtdb = firebase.database();
 
 // আপনার টেলিগ্রাম বটের ইউজারনেম (@ ছাড়া)
-const BOT_USERNAME = "LuckyWheel_TONBot";
+const BOT_USERNAME = "Microtaskspay_Bot";
 
 // আপনার ডিপ্লয় করা Cloudflare Worker-এর URL (শেষে / দেবেন না)
 const WORKER_API = "https://tg-task-api-9ea7.mh3755904.workers.dev";
