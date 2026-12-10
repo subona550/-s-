@@ -65,6 +65,149 @@ button {
   touch-action: manipulation;
 }
 
+/* ০. 𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆 প্রিমিয়াম লোডিং লোডার মডেল */
+.mt-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at top, rgba(219, 234, 254, 0.96) 0%, rgba(238, 243, 251, 0.98) 65%, #eaf0f9 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 1;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.mt-loader-overlay.is-hidden {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.mt-loader-card {
+  width: 100%;
+  max-width: 320px;
+  background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 26px;
+  padding: 28px 22px 24px;
+  text-align: center;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(37, 99, 235, 0.08);
+  animation: mtLoaderPop 0.24s ease-out;
+}
+
+@keyframes mtLoaderPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mt-loader-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #10b981 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.28);
+}
+
+.mt-loader-orb::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 25px;
+  border: 2px solid rgba(37, 99, 235, 0.24);
+  border-top-color: #10b981;
+  border-right-color: #2563eb;
+  animation: mtLoaderSpin 1.15s linear infinite;
+}
+
+@keyframes mtLoaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+.mt-loader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.mt-loader-brand {
+  font-size: 21.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.mt-loader-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 16px;
+}
+
+.mt-loader-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+
+.mt-loader-bar-fill {
+  width: 48%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #10b981, #4f46e5);
+  animation: mtBarSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes mtBarSlide {
+  0% { transform: translateX(-110%); }
+  50% { transform: translateX(65%); }
+  100% { transform: translateX(220%); }
+}
+
+.mt-loader-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.mt-loader-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  animation: mtDotPulse 1s ease-in-out infinite;
+}
+
+@keyframes mtDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.75); opacity: 0.65; }
+}
+
 /* ১. লাইটওয়েট গ্রেডিয়েন্ট লেখা ও ফাস্ট কার্ড এনিমেশন (GPU-Friendly) */
 .animated-gradient-text {
   background: linear-gradient(100deg, #0f172a 0%, #2563eb 52%, #059669 100%);
@@ -309,7 +452,7 @@ button {
   line-height: 1.52;
 }
 
-/* ৪. ইউজার হেডার ও স্ট্যাটস */
+/* ৪. ইউজার হেডার ও স্ট্যাটস (উত্তোলন পেজের Current Balance মাঝখানে) */
 .user-row {
   display: flex;
   align-items: center;
@@ -347,9 +490,39 @@ button {
 }
 
 .wallet-hero-bal {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed rgba(37, 99, 235, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 14px 10px 4px;
+  border-top: 1px dashed rgba(37, 99, 235, 0.22);
+}
+
+.wallet-hero-bal .hero-label {
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.wallet-hero-bal .stat-num.js-balance {
+  width: 100%;
+  text-align: center;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, #0f172a 0%, #2563eb 55%, #059669 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wallet-hero-bal .usdt-sub-pill.js-balance-usdt {
+  margin: 4px auto 0;
 }
 
 .stats-grid {

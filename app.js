@@ -1,5 +1,5 @@
 /**
- * Micro Task Pro • Telegram Mini App Core Engine (Fast, Smooth & Anti-Hang Build)
+ * Micro TasksPay • Telegram Mini App Core Engine (Fast, Smooth & Anti-Hang Build)
  */
 'use strict';
 
@@ -43,6 +43,7 @@ const AppState = {
   hasFetchedTasks: false, lastTasksFetchAt: 0, activeCompressions: 0,
   activeWalletView: null, activeTaskDetailId: null, adsgramController: null, adsgramInitKey: '',
   navToken: 0, isNavigating: false, pageHtmlCache: {}, sdkPromises: {}, inFlight: new Set(),
+  loaderShownAt: 0, loaderHideTimer: null, loaderSafetyTimer: null,
   timers: { adCooldown: null, monetagCooldown: null, taskStay: null, toast: null },
   filters: { sort: 'newest', hideDone: true, limit: TASKS_PAGE_SIZE, mySubs: 'all', homeCatsExpanded: false }
 };
@@ -51,6 +52,8 @@ const AppState = {
 const I18N = {
   bn: {
     nav_home: 'হোম', nav_tasks: 'কাজ', nav_create: 'পোস্ট', nav_profile: 'উইথড্র',
+    loader_badge: 'নিরাপদ মাইক্রো আর্নিং', loader_subtitle: 'সহজ কাজ ও তাৎক্ষণিক পেমেন্ট সিস্টেম',
+    loader_status_init: 'সিস্টেম লোড হচ্ছে...', loader_status_auth: 'অ্যাকাউন্ট যাচাই হচ্ছে...', loader_status_ready: 'প্রস্তুত হচ্ছে...',
     currency_usdt: 'কারেন্সি: USDT ($) • রেট ৳{rate}/$', currency_bdt: 'কারেন্সি: টাকা (৳ BDT)',
     lang_switched: 'ভাষা: বাংলা চালু হয়েছে', copied: '{label} কপি হয়েছে!', copy_btn: 'কপি', close_btn: 'বন্ধ করুন',
     confirm_title: 'নিশ্চিত করুন', prompt_title: 'তথ্য দিন', prompt_placeholder: 'এখানে লিখুন...', invalid_link: 'এই লিংকটি সঠিক নয়!',
@@ -152,6 +155,8 @@ const I18N = {
   },
   en: {
     nav_home: 'Home', nav_tasks: 'Tasks', nav_create: 'Post', nav_profile: 'Withdraw',
+    loader_badge: 'SECURE MICRO EARNING', loader_subtitle: 'Smart Tasks & Instant Payouts',
+    loader_status_init: 'Loading workspace...', loader_status_auth: 'Verifying account...', loader_status_ready: 'Almost ready...',
     currency_usdt: 'Currency: USDT ($) • Rate ৳{rate}/$', currency_bdt: 'Currency: BDT (৳)',
     lang_switched: 'Language: English enabled', copied: '{label} copied!', copy_btn: 'Copy', close_btn: 'Close',
     confirm_title: 'Confirm Action', prompt_title: 'Enter Details', prompt_placeholder: 'Type here...', invalid_link: 'Invalid URL link!',
@@ -536,12 +541,175 @@ function parseTaskRulesAndNote(task) {
   return { rulesText, proofNoteText: proofNoteText || t('proof_note_default'), isCustomRule };
 }
 
-// ৫. UI কম্পোনেন্ট (Badges, Modals, Toasts & Inline Payment Styles)
+// ৫. UI কম্পোনেন্ট, ব্যালেন্স সেন্টারিং, 𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆 লোডার ও মডাল
 function ensurePaymentUiStyles() {
   if ($('mt-payment-ui-css')) return;
   const st = document.createElement('style');
   st.id = 'mt-payment-ui-css';
   st.textContent = `
+    /* উত্তোলন পেজের Current Balance মাঝখানে মাঝামাঝি */
+    body[data-page="profile"] .wallet-hero-bal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      margin-top: 14px;
+      padding: 14px 10px 4px;
+      border-top: 1px dashed rgba(37, 99, 235, 0.22);
+    }
+    body[data-page="profile"] .wallet-hero-bal .hero-label {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      color: #475569;
+    }
+    body[data-page="profile"] .wallet-hero-bal .stat-num.js-balance {
+      width: 100%;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      background: linear-gradient(100deg, #0f172a 0%, #2563eb 55%, #059669 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    body[data-page="profile"] .wallet-hero-bal .usdt-sub-pill.js-balance-usdt {
+      margin: 4px auto 0;
+    }
+
+    /* 𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆 লোডিং লোডার মডেল */
+    .mt-loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, rgba(219, 234, 254, 0.96) 0%, rgba(238, 243, 251, 0.98) 65%, #eaf0f9 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 1;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .mt-loader-overlay.is-hidden {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+    .mt-loader-card {
+      width: 100%;
+      max-width: 320px;
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid rgba(37, 99, 235, 0.16);
+      border-radius: 26px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(37, 99, 235, 0.08);
+      animation: mtLoaderPop 0.24s ease-out;
+    }
+    @keyframes mtLoaderPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .mt-loader-orb {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.28);
+    }
+    .mt-loader-orb::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 25px;
+      border: 2px solid rgba(37, 99, 235, 0.24);
+      border-top-color: #10b981;
+      border-right-color: #2563eb;
+      animation: mtLoaderSpin 1.15s linear infinite;
+    }
+    @keyframes mtLoaderSpin {
+      to { transform: rotate(360deg); }
+    }
+    .mt-loader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+    .mt-loader-brand {
+      font-size: 21.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .mt-loader-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+    .mt-loader-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .mt-loader-bar-fill {
+      width: 48%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #10b981, #4f46e5);
+      animation: mtBarSlide 1.2s ease-in-out infinite;
+    }
+    @keyframes mtBarSlide {
+      0% { transform: translateX(-110%); }
+      50% { transform: translateX(65%); }
+      100% { transform: translateX(220%); }
+    }
+    .mt-loader-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .mt-loader-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: mtDotPulse 1s ease-in-out infinite;
+    }
+    @keyframes mtDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.75); opacity: 0.65; }
+    }
+
+    /* পেমেন্ট মেথড ও প্রুফ কার্ড */
     .pm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
     .pm-card {
       display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 13px;
@@ -583,6 +751,79 @@ function ensurePaymentUiStyles() {
   document.head.appendChild(st);
 }
 
+function showAppLoader(statusText = t('loader_status_init')) {
+  if (!document.body) return;
+  ensurePaymentUiStyles();
+  clearTimeout(AppState.loaderHideTimer);
+  clearTimeout(AppState.loaderSafetyTimer);
+  AppState.loaderShownAt = Date.now();
+
+  let loader = $('mt-app-loader');
+  if (!loader) {
+    loader = document.createElement('div');
+    loader.id = 'mt-app-loader';
+    loader.className = 'mt-loader-overlay';
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-live', 'polite');
+    loader.innerHTML = `
+      <div class="mt-loader-card">
+        <div class="mt-loader-orb" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="6" width="18" height="13" rx="3.2" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.8"/>
+            <path d="M13.2 9.2 9.8 13.4h2.5l-.7 3.4 3.6-4.2h-2.5l.5-3.4Z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div class="mt-loader-pill">${t('loader_badge')}</div>
+        <div class="mt-loader-brand">𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆</div>
+        <div class="mt-loader-sub">${t('loader_subtitle')}</div>
+        <div class="mt-loader-bar"><div class="mt-loader-bar-fill"></div></div>
+        <div class="mt-loader-status"><span class="mt-loader-dot"></span><span id="mt-loader-text">${escapeHtml(statusText)}</span></div>
+      </div>`;
+    document.body.appendChild(loader);
+  } else {
+    loader.classList.remove('is-hidden');
+    loader.style.display = 'flex';
+    const txt = $('mt-loader-text');
+    if (txt) txt.textContent = statusText;
+  }
+
+  // কোনো কারণে নেটওয়ার্ক আটকে গেলে সর্বোচ্চ ৪.৫ সেকেন্ড পর লোডার অটো বন্ধ হবে
+  AppState.loaderSafetyTimer = setTimeout(() => hideAppLoader(true), 4500);
+}
+
+function updateAppLoaderText(statusText) {
+  const txt = $('mt-loader-text');
+  if (txt && statusText) txt.textContent = statusText;
+}
+
+function hideAppLoader(immediate = false) {
+  clearTimeout(AppState.loaderSafetyTimer);
+  clearTimeout(AppState.loaderHideTimer);
+  const loader = $('mt-app-loader');
+  if (!loader) return;
+
+  const doHide = () => {
+    loader.classList.add('is-hidden');
+    setTimeout(() => {
+      if (loader.classList.contains('is-hidden')) loader.style.display = 'none';
+    }, 300);
+  };
+
+  if (immediate) {
+    loader.style.display = 'none';
+    loader.classList.add('is-hidden');
+    return;
+  }
+
+  const elapsed = Date.now() - (AppState.loaderShownAt || 0);
+  const minVisibleMs = 420;
+  if (elapsed < minVisibleMs) {
+    AppState.loaderHideTimer = setTimeout(doHide, minVisibleMs - elapsed);
+  } else {
+    doHide();
+  }
+}
+
 function statusPill(status) {
   const map = { approved: ['approved', 'approved'], completed: ['approved', 'approved'], paid: ['approved', 'paid'], rejected: ['rejected', 'rejected'], cancelled: ['rejected', 'rejected'], paused: ['pending', 'paused'], active: ['approved', 'active'] };
   const [cls, key] = map[status] || ['pending', 'pending'];
@@ -608,6 +849,7 @@ const renderSkeletonCards = (count = 3) => Array.from({ length: count }).map(() 
 ).join('');
 
 function ensureGlobalModals() {
+  ensurePaymentUiStyles();
   if (!$('toast')) { const el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
   if (!$('img-modal')) {
     const m = document.createElement('div'); m.id = 'img-modal'; m.className = 'img-modal';
@@ -839,7 +1081,6 @@ function setupGlobalSoftRouter() {
     if (document.body.dataset.page === 'profile' && AppState.activeWalletView) return closeWalletView(false);
     navigateToPage(window.location.href, false);
   });
-  // অ্যাপ ব্যাকগ্রাউন্ড থেকে ফিরে এলে স্টিকি স্টেট ও টাস্ক টাইমার রিফ্রেশ করা
   const syncOnReturn = () => {
     if (AppState.activeTaskDetailId && $(`submit-proof-btn-${AppState.activeTaskDetailId}`)) {
       const task = AppState.tasksMap[AppState.activeTaskDetailId];
@@ -941,7 +1182,6 @@ async function compressImage(file) {
 
   if (typeof createImageBitmap === 'function') {
     try {
-      // বড় ফাইল হলে মোবাইল মেমোরি বাঁচাতে ব্রাউজার লেভেলে প্রি-রিসাইজ
       const bmp = await createImageBitmap(file, { resizeWidth: 540, resizeQuality: 'medium' }).catch(() => createImageBitmap(file));
       try {
         const dataUrl = drawScaled(bmp, bmp.width, bmp.height);
@@ -962,6 +1202,7 @@ async function compressImage(file) {
 }
 
 function showTelegramOnlyScreen() {
+  hideAppLoader(true);
   const botHandle = cleanTgHandle(typeof BOT_USERNAME !== 'undefined' ? BOT_USERNAME : '');
   const botLink = botHandle && botHandle !== 'YourBotUsername' ? `https://t.me/${botHandle}?start=open` : 'https://telegram.org';
   document.body.innerHTML = `<div class="tg-only-wrap"><div class="card tg-only-card"><div class="tg-only-icon">${getPlatformLogoSvg('telegram', 48)}</div><h2 class="animated-gradient-text">${t('tg_only_title')}</h2><p class="small-desc">${t('tg_only_desc')}</p><a href="${escapeHtml(botLink)}" class="btn">${t('tg_only_btn')}</a></div></div>`;
@@ -1931,7 +2172,6 @@ async function renderMyTasks() {
       return;
     }
 
-    // পেন্ডিং প্রুফ আছে এমন কাজ থেকেই শুধু স্ক্রিনশট লোড করা (মেমোরি ও হ্যাং বাঁচানোর জন্য)
     const subsSnaps = await Promise.all(myTasks.map(x => {
       const hasPending = Number(x.pendingCount) > 0 || (x.pendingCount === undefined && x.status !== 'completed');
       return hasPending ? withTimeout(rtdb.ref(`submissions/${x.id}`).once('value'), 7000).catch(() => null) : Promise.resolve(null);
@@ -2019,7 +2259,7 @@ async function deleteMyTask(taskId, btn) {
   }
 }
 
-// ১৪. উইথড্রয়াল, মোবাইল রিচার্জ, ডিপোজিট ও পেমেন্ট প্রুফ (Transaction History হাইড)
+// ১৪. উইথড্রয়াল, মোবাইল রিচার্জ, ডিপোজিট ও পেমেন্ট প্রুফ
 function renderAdminEntryCard() {
   if (!isAdminUser()) return;
   setElVisible($('admin-section'), false);
@@ -2116,7 +2356,6 @@ function setupUsdtWalletEnhancements() {
       ($('wd-recharge-op-group') || netDiv).after(h);
     }
 
-    // USDT Converter শুধুমাত্র TON / USDT সিলেক্ট করলেই দেখাবে (bKash, Nagad, Mobile Recharge-এ হাইড থাকবে)
     const calcDiv = document.createElement('div'); calcDiv.id = `${p}-usdt-box`; calcDiv.className = 'usdt-calc-box hidden-box';
     calcDiv.innerHTML = `<div class="usdt-calc-head"><span class="usdt-calc-title">${getPlatformLogoSvg('usdt', 15)} ${t('usdt_calc_title')}</span><span id="${p}-usdt-rate-lbl" class="usdt-rate-lbl"></span></div><div class="stepper-row"><input type="number" id="${p}-usdt-input" step="any" min="0" class="form-control" placeholder="${t('usdt_input_ph')}"><span class="usdt-unit-tag">USDT</span></div><div id="${p}-usdt-preview" class="small-desc usdt-preview-text"></div>`;
     amt.closest('.form-group').appendChild(calcDiv);
@@ -2140,7 +2379,7 @@ function syncDepositMethodUI() {
   const lbl = document.querySelector('label[for="dep-sender"]'), sender = $('dep-sender');
   syncPaymentMethodCardsActive('dep-pm-grid', method);
   setElVisible($('dep-usdt-net-group'), isCrypto);
-  setElVisible($('dep-usdt-box'), isCrypto); // bKash/Nagad-এ USDT Converter হাইড থাকবে
+  setElVisible($('dep-usdt-box'), isCrypto);
   if (lbl) lbl.textContent = isCrypto ? t('dep_sender_lbl_crypto') : t('dep_sender_lbl_mobile', { method });
   if (sender) sender.placeholder = isCrypto ? 'Wallet Address / Binance ID' : '017XXXXXXXX';
   renderDepositMethodsInfo();
@@ -2154,7 +2393,7 @@ function syncWithdrawMethodUI() {
   const lbl = document.querySelector('label[for="wd-account"]'), acc = $('wd-account'), info = $('wd-method-info');
   syncPaymentMethodCardsActive('wd-pm-grid', method);
   setElVisible($('wd-usdt-net-group'), isCrypto);
-  setElVisible($('wd-usdt-box'), isCrypto); // bKash, Nagad, Mobile Recharge-এ USDT Converter থাকবে না; শুধু USDT-তে থাকবে
+  setElVisible($('wd-usdt-box'), isCrypto);
   setElVisible($('wd-recharge-op-group'), isRecharge);
   if ($('lbl-wd-recharge-op')) $('lbl-wd-recharge-op').textContent = t('wd_recharge_op_lbl');
 
@@ -2246,12 +2485,17 @@ function syncProfileHeaderUI() {
 }
 
 function initProfileShell() {
+  ensurePaymentUiStyles();
   const s = AppState.settings; syncProfileHeaderUI();
   const heroCard = document.querySelector('.container .hero-card');
+  const balBox = heroCard?.querySelector('.wallet-hero-bal');
   if (heroCard && !heroCard.querySelector('.js-balance-usdt')) {
     const sub = document.createElement('div'); sub.className = 'usdt-sub-pill js-balance-usdt';
-    const wg = heroCard.querySelector('.wallet-action-grid');
-    wg ? heroCard.insertBefore(sub, wg) : heroCard.appendChild(sub);
+    if (balBox) balBox.appendChild(sub);
+    else {
+      const wg = heroCard.querySelector('.wallet-action-grid');
+      wg ? heroCard.insertBefore(sub, wg) : heroCard.appendChild(sub);
+    }
     updateBalanceUI();
   }
 
@@ -2274,7 +2518,7 @@ function initProfileShell() {
   const depAmtEl = $('dep-amount');
   if (depAmtEl) { depAmtEl.min = s.minDeposit; depAmtEl.max = s.maxDeposit; if (!depAmtEl.value) depAmtEl.value = s.minDeposit; updateUsdtPreview('dep', true); }
 
-const depForm = $('deposit-form');
+  const depForm = $('deposit-form');
   if (depForm && !depForm.dataset.boundSubmit) {
     depForm.dataset.boundSubmit = '1';
     depForm.addEventListener('submit', async e => {
@@ -2427,7 +2671,6 @@ function paintWalletLists() {
       : `<div class="empty-state">${t('no_withdraws')}</div>`;
   }
 
-  // Transaction History হাইড করে শুধুমাত্র Payment Proof দেখানো (কিসে উত্তোলন করেছে ও কত টাকা)
   const histEl = $('history-container');
   if (histEl) {
     const histCardTitle = histEl.closest('.card')?.querySelector('.section-title');
@@ -2603,6 +2846,7 @@ async function authWithRetry() {
 }
 
 async function initApp() {
+  showAppLoader(t('loader_status_init'));
   ensureGlobalModals(); ensureTopbarControls(); renderBottomNav();
   applyStaticTranslations(false); applyTelegramSafeArea(); setupGlobalSoftRouter();
 
@@ -2634,16 +2878,22 @@ async function initApp() {
   }
 
   if (!tg || !tg.initData) return showTelegramOnlyScreen();
-  if (typeof firebase.auth !== 'function') return showToast('firebase-auth-compat.js missing in HTML!', true);
+  if (typeof firebase.auth !== 'function') {
+    hideAppLoader(true);
+    return showToast('firebase-auth-compat.js missing in HTML!', true);
+  }
 
   updateBalanceUI(); updateBotVerifyBannerUI();
   await bootCurrentPage(AppState.navToken);
 
   try {
+    updateAppLoaderText(t('loader_status_auth'));
     const authPromise = authWithRetry(), fbUser = await waitForInitialAuthUser(1000);
-    // টেলিগ্রাম রি-ওপেন করলে localStorage + Firebase IndexedDB সেশন দিয়েই ইনস্ট্যান্ট চালু
     if (fbUser && AppState.user?.id && fbUser.uid === String(AppState.user.id)) {
-      AppState.authReady = true; attachRealtimeListeners(); loadSettings(); bootCurrentPage(AppState.navToken);
+      AppState.authReady = true; attachRealtimeListeners();
+      updateAppLoaderText(t('loader_status_ready'));
+      loadSettings(); bootCurrentPage(AppState.navToken);
+      hideAppLoader();
       authPromise.then(async res => {
         applyAuthSessionData(res);
         if (firebase.auth().currentUser?.uid !== String(res.user.id)) await firebase.auth().signInWithCustomToken(res.customToken);
@@ -2652,10 +2902,14 @@ async function initApp() {
     } else {
       const res = await authPromise; applyAuthSessionData(res);
       if (!fbUser || fbUser.uid !== String(AppState.user.id)) await firebase.auth().signInWithCustomToken(res.customToken);
-      AppState.authReady = true; attachRealtimeListeners(); await loadSettings(); await bootCurrentPage(AppState.navToken);
+      AppState.authReady = true; attachRealtimeListeners();
+      updateAppLoaderText(t('loader_status_ready'));
+      await loadSettings(); await bootCurrentPage(AppState.navToken);
+      hideAppLoader();
     }
     prefetchMainPages();
   } catch (err) {
+    hideAppLoader(true);
     console.error(err); showToast(err.message || 'App failed to load!', true);
     const fb = $('tasks-container') || $('recent-tasks-list');
     if (fb && !AppState.activeTasks.length) fb.innerHTML = `<div class="card empty-state"><div class="empty-msg">${t('net_error')}</div><button type="button" class="btn btn-sm btn-auto" onclick="location.reload()">${t('retry_btn')}</button></div>`;
