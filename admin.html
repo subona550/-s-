@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>অ্যাডমিন প্যানেল • Micro TasksPay</title>
+  <link rel="preconnect" href="https://telegram.org" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://tg-task-api-9ea7.mh3755904.workers.dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=7">
+  <style>
+    .admin-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .admin-nav-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 2px 11px;
+      scrollbar-width: none;
+    }
+    .admin-nav-scroll::-webkit-scrollbar { display: none; }
+    .admin-tab-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.24);
+    }
+    .admin-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+    .admin-kpi-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .admin-kpi-num {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .admin-kpi-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      margin-top: 3px;
+    }
+    .admin-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+    .admin-item-card.is-pending {
+      border-left: 4px solid var(--warning);
+    }
+    .admin-item-card.is-banned {
+      border-left: 4px solid var(--danger);
+      background: #fff8f8;
+    }
+    .admin-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .admin-kv-list {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .admin-kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-kv-label {
+      color: var(--hint);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .admin-kv-val {
+      color: var(--text);
+      font-weight: 800;
+      text-align: right;
+      word-break: break-word;
+    }
+    .admin-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-check-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .admin-search-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+    .admin-settings-group-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(37, 99, 235, 0.25);
+    }
+  </style>
+</head>
+<body data-page="admin">
+
+  <!-- 𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆 লোডার মডেল -->
+  <div id="mt-app-loader" class="mt-loader-overlay" role="status" aria-live="polite">
+    <div class="mt-loader-card">
+      <div class="mt-loader-orb" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="6" width="18" height="13" rx="3.2" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.8"/>
+          <path d="M13.2 9.2 9.8 13.4h2.5l-.7 3.4 3.6-4.2h-2.5l.5-3.4Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="mt-loader-pill">অ্যাডমিন কন্ট্রোল</div>
+      <div class="mt-loader-brand">𝗠𝗶𝗰𝗿𝗼 𝗧𝗮𝘀𝗸𝘀𝗣𝗮𝘆</div>
+      <div class="mt-loader-sub">অ্যাডমিন ড্যাশবোর্ড লোড হচ্ছে...</div>
+      <div class="mt-loader-bar"><div class="mt-loader-bar-fill"></div></div>
+      <div class="mt-loader-status"><span class="mt-loader-dot"></span><span id="mt-loader-text">অ্যাডমিন যাচাই হচ্ছে...</span></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-title"><span class="brand-dot"></span> <span class="animated-gradient-text">অ্যাডমিন প্যানেল</span></div>
+    <div class="balance-pill js-balance">৳ 0.00</div>
+  </header>
+
+  <main class="container" id="admin-main-container">
+    <div class="admin-top-bar">
+      <button type="button" class="btn btn-outline btn-sm btn-auto" onclick="goBackFromAdmin()">← ফিরে যান</button>
+      <button type="button" id="admin-refresh-btn" class="btn btn-sm btn-auto" onclick="refreshAdminAll()">↻ রিফ্রেশ</button>
+    </div>
+
+    <!-- অ্যাক্সেস ডিনাইড বক্স (অ্যাডমিন না হলে দেখাবে) -->
+    <section id="admin-denied-box" class="card empty-state hidden-box">
+      <h3 class="text-danger-bold">অননুমোদিত অ্যাক্সেস!</h3>
+      <p class="small-desc empty-msg">এই পেজটি শুধুমাত্র অ্যাডমিনদের জন্য সংরক্ষিত।</p>
+      <a href="index.html" class="btn btn-sm btn-auto">হোম পেজে ফিরুন</a>
+    </section>
+
+    <!-- অ্যাডমিন কন্টেন্ট -->
+    <div id="admin-content" class="hidden-box">
+      <div class="admin-nav-scroll" id="admin-tab-nav">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="dashboard">ড্যাশবোর্ড</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="withdrawals">উইথড্র <span id="badge-wd-count"></span></button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="deposits">ডিপোজিট <span id="badge-dep-count"></span></button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="tasks">কাজ ও রিপোর্ট <span id="badge-rep-count"></span></button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="users">ইউজার</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="settings">সেটিংস</button>
+      </div>
+
+      <!-- ১. ড্যাশবোর্ড ট্যাব -->
+      <section id="admin-tab-dashboard" class="admin-tab-pane">
+        <div class="admin-kpi-grid" id="admin-kpi-grid"></div>
+        <div class="card">
+          <div class="section-title animated-gradient-text">দ্রুত অ্যাকশন</div>
+          <div class="two-col">
+            <button type="button" class="btn btn-sm" onclick="switchAdminTab('withdrawals')">পেন্ডিং উইথড্র দেখুন</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="switchAdminTab('deposits')">পেন্ডিং ডিপোজিট দেখুন</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('tasks')">রিপোর্ট ও কাজ</button>
+            <button type="button" class="btn btn-adsgram btn-sm" onclick="switchAdminTab('settings')">অ্যাপ সেটিংস</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title animated-gradient-text">সর্বশেষ পেন্ডিং রিকোয়েস্ট</div>
+          <div id="admin-quick-pending"></div>
+        </div>
+      </section>
+
+      <!-- ২. উইথড্র ট্যাব -->
+      <section id="admin-tab-withdrawals" class="admin-tab-pane hidden-box">
+        <div class="sub-filter-bar" id="admin-wd-filters">
+          <button type="button" class="sub-filter-btn active" data-filter="pending">পেন্ডিং</button>
+          <button type="button" class="sub-filter-btn" data-filter="paid">পেইড</button>
+          <button type="button" class="sub-filter-btn" data-filter="rejected">বাতিল</button>
+          <button type="button" class="sub-filter-btn" data-filter="all">সব</button>
+        </div>
+        <div id="admin-withdrawals-list"></div>
+      </section>
+
+      <!-- ৩. ডিপোজিট ট্যাব -->
+      <section id="admin-tab-deposits" class="admin-tab-pane hidden-box">
+        <div class="sub-filter-bar" id="admin-dep-filters">
+          <button type="button" class="sub-filter-btn active" data-filter="pending">পেন্ডিং</button>
+          <button type="button" class="sub-filter-btn" data-filter="approved">অনুমোদিত</button>
+          <button type="button" class="sub-filter-btn" data-filter="rejected">বাতিল</button>
+          <button type="button" class="sub-filter-btn" data-filter="all">সব</button>
+        </div>
+        <div id="admin-deposits-list"></div>
+      </section>
+
+      <!-- ৪. কাজ ও রিপোর্ট ট্যাব -->
+      <section id="admin-tab-tasks" class="admin-tab-pane hidden-box">
+        <div class="tab-switch">
+          <button type="button" class="tab-btn active" data-sub-tab="reports">রিপোর্টসমূহ</button>
+          <button type="button" class="tab-btn" data-sub-tab="all-tasks">সকল কাজ</button>
+        </div>
+
+        <div id="admin-sub-reports">
+          <div id="admin-reports-list"></div>
+        </div>
+
+        <div id="admin-sub-all-tasks" class="hidden-box">
+          <div class="admin-search-row">
+            <input type="text" id="admin-task-search" class="form-control" placeholder="টাস্ক টাইটেল বা ID দিয়ে খুঁজুন...">
+          </div>
+          <div id="admin-tasks-list"></div>
+        </div>
+      </section>
+
+      <!-- ৫. ইউজার ট্যাব -->
+      <section id="admin-tab-users" class="admin-tab-pane hidden-box">
+        <div class="admin-search-row">
+          <input type="text" id="admin-user-search" class="form-control" placeholder="UID, নাম বা @username লিখুন...">
+          <button type="button" id="admin-user-uid-btn" class="btn btn-sm btn-auto" onclick="searchUserByExactUid()">খুঁজুন</button>
+        </div>
+        <div id="admin-users-list"></div>
+      </section>
+
+      <!-- ৬. সেটিংস ট্যাব -->
+      <section id="admin-tab-settings" class="admin-tab-pane hidden-box">
+        <form id="admin-settings-form">
+          <div class="card">
+            <div class="admin-settings-group-title">সাধারণ ও সাপোর্ট</div>
+            <div class="form-group">
+              <label for="set-newsTicker">নিউজ টিকার (নোটিশ)</label>
+              <textarea id="set-newsTicker" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-supportUsername">সাপোর্ট @username</label>
+                <input type="text" id="set-supportUsername" class="form-control" placeholder="support_admin">
+              </div>
+              <div class="form-group">
+                <label for="set-channelUsername">চ্যানেল @username</label>
+                <input type="text" id="set-channelUsername" class="form-control" placeholder="official_channel">
+              </div>
+            </div>
+            <label class="admin-check-row">
+              <span>কাজ ও উইথড্র করতে বট /start বাধ্যতামূলক</span>
+              <input type="checkbox" id="set-requireBotStart">
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="admin-settings-group-title">ডিপোজিট, উইথড্র ও USDT রেট</div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-minDeposit">সর্বনিম্ন ডিপোজিট (৳)</label>
+                <input type="number" id="set-minDeposit" class="form-control" step="any" min="1" required>
+              </div>
+              <div class="form-group">
+                <label for="set-maxDeposit">সর্বোচ্চ ডিপোজিট (৳)</label>
+                <input type="number" id="set-maxDeposit" class="form-control" step="any" min="1" required>
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-minWithdraw">সর্বনিম্ন উইথড্র (৳)</label>
+                <input type="number" id="set-minWithdraw" class="form-control" step="any" min="1" required>
+              </div>
+              <div class="form-group">
+                <label for="set-maxWithdraw">সর্বোচ্চ উইথড্র (৳)</label>
+                <input type="number" id="set-maxWithdraw" class="form-control" step="any" min="1" required>
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-withdrawFeePercent">উইথড্র ফি (%)</label>
+                <input type="number" id="set-withdrawFeePercent" class="form-control" step="any" min="0" max="50" required>
+              </div>
+              <div class="form-group">
+                <label for="set-usdtRate">USDT রেট (৳ / $1)</label>
+                <input type="number" id="set-usdtRate" class="form-control" step="any" min="1" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="admin-settings-group-title">পেমেন্ট নম্বর ও ওয়ালেট</div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-bkashNumber">bKash নম্বর</label>
+                <input type="text" id="set-bkashNumber" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="set-nagadNumber">Nagad নম্বর</label>
+                <input type="text" id="set-nagadNumber" class="form-control">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-usdtWallet">USDT ওয়ালেট / Binance ID</label>
+              <input type="text" id="set-usdtWallet" class="form-control" placeholder="BEP20 / TRC20 / Binance Pay ID">
+            </div>
+            <div class="form-group">
+              <label for="set-tonWallet">TON ওয়ালেট অ্যাড্রেস</label>
+              <input type="text" id="set-tonWallet" class="form-control" placeholder="UQ...">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="admin-settings-group-title">টাস্ক রেট ও রেফারেল</div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-minTaskReward">সর্বনিম্ন টাস্ক রেট (৳)</label>
+                <input type="number" id="set-minTaskReward" class="form-control" step="any" min="1" required>
+              </div>
+              <div class="form-group">
+                <label for="set-maxTaskReward">সর্বোচ্চ টাস্ক রেট (৳)</label>
+                <input type="number" id="set-maxTaskReward" class="form-control" step="any" min="1" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-referralCommission">রেফার কমিশন (%)</label>
+              <input type="number" id="set-referralCommission" class="form-control" step="any" min="0" max="90" required>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="admin-settings-group-title">Monetag Ads সেটিংস</div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-monetagZoneId">Monetag Zone ID</label>
+                <input type="text" id="set-monetagZoneId" class="form-control" placeholder="যেমন: 9012345">
+              </div>
+              <div class="form-group">
+                <label for="set-monetagRewardAmount">বোনাস / অ্যাড (৳)</label>
+                <input type="number" id="set-monetagRewardAmount" class="form-control" step="any" min="0" max="50">
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-monetagDailyLimit">ডেইলি লিমিট</label>
+                <input type="number" id="set-monetagDailyLimit" class="form-control" min="1" max="500">
+              </div>
+              <div class="form-group">
+                <label for="set-monetagCooldownSec">কুলডাউন (সেকেন্ড)</label>
+                <input type="number" id="set-monetagCooldownSec" class="form-control" min="10" max="3600">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-monetagSdkUrl">Monetag SDK URL</label>
+              <input type="text" id="set-monetagSdkUrl" class="form-control" placeholder="https://libtl.com/sdk.js">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="admin-settings-group-title">AdsGram Ads সেটিংস</div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-adsgramRewardedBlockId">Rewarded Block ID</label>
+                <input type="text" id="set-adsgramRewardedBlockId" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="set-adsgramRewardAmount">বোনাস / ভিডিও (৳)</label>
+                <input type="number" id="set-adsgramRewardAmount" class="form-control" step="any" min="0" max="50">
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-adsgramDailyLimit">ডেইলি লিমিট</label>
+                <input type="number" id="set-adsgramDailyLimit" class="form-control" min="1" max="500">
+              </div>
+              <div class="form-group">
+                <label for="set-adsgramCooldownSec">কুলডাউন (সেকেন্ড)</label>
+                <input type="number" id="set-adsgramCooldownSec" class="form-control" min="10" max="3600">
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="form-group">
+                <label for="set-adsgramTaskBlockId">Task Block ID</label>
+                <input type="text" id="set-adsgramTaskBlockId" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="set-adsgramTaskReward">Task বোনাস (৳)</label>
+                <input type="number" id="set-adsgramTaskReward" class="form-control" step="any" min="0" max="50">
+              </div>
+            </div>
+            <label class="admin-check-row">
+              <span>AdsGram Debug মোড</span>
+              <input type="checkbox" id="set-adsgramDebug">
+            </label>
+          </div>
+
+          <button type="submit" id="admin-save-settings-btn" class="btn btn-success">সব সেটিংস সেভ করুন</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav"></nav>
+
+  <!-- উইথড্র পেমেন্ট কনফার্ম মডাল (প্রুফসহ) -->
+  <div id="admin-wd-approve-modal" class="modal">
+    <div class="modal-card">
+      <div class="section-title animated-gradient-text">উইথড্র পেমেন্ট সম্পন্ন করুন</div>
+      <div id="awd-summary" class="info-box"></div>
+      <form id="admin-wd-approve-form">
+        <input type="hidden" id="awd-id">
+        <div class="form-group">
+          <label for="awd-trx">TrxID / TxHash (ঐচ্ছিক)</label>
+          <input type="text" id="awd-trx" class="form-control" placeholder="যেমন: BKASH987654 অথবা Hash">
+        </div>
+        <div class="form-group">
+          <label for="awd-note">অ্যাডমিন নোট (ঐচ্ছিক)</label>
+          <input type="text" id="awd-note" class="form-control" placeholder="যেমন: পেমেন্ট পাঠানো হয়েছে">
+        </div>
+        <div class="form-group">
+          <label for="awd-proof-file">পেমেন্ট স্ক্রিনশট (ঐচ্ছিক)</label>
+          <input type="file" id="awd-proof-file" accept="image/*" class="form-control proof-file-input">
+          <img id="awd-proof-preview" class="proof-preview" alt="Proof">
+        </div>
+        <div class="two-col">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeWdApproveModal()">বাতিল</button>
+          <button type="submit" id="awd-confirm-btn" class="btn btn-success btn-sm">পেইড কনফার্ম করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ইউজার ব্যালেন্স অ্যাডজাস্ট মডাল -->
+  <div id="admin-bal-modal" class="modal">
+    <div class="modal-card">
+      <div class="section-title animated-gradient-text">ব্যালেন্স অ্যাডজাস্ট করুন</div>
+      <div id="abal-user-info" class="small-desc form-group"></div>
+      <form id="admin-bal-form">
+        <input type="hidden" id="abal-uid">
+        <div class="form-group">
+          <label for="abal-amount">পরিমাণ (৳) — কাটার জন্য মাইনাস (-) দিন</label>
+          <input type="number" id="abal-amount" class="form-control" step="any" placeholder="যেমন: 50 বা -20" required>
+        </div>
+        <div class="two-col">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBalModal()">বাতিল</button>
+          <button type="submit" id="abal-submit-btn" class="btn btn-sm">আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- কনফার্ম মডাল -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-card">
+      <div id="confirm-title" class="section-title">নিশ্চিত করুন</div>
+      <div id="confirm-message" class="small-desc form-group"></div>
+      <div class="two-col">
+        <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">না</button>
+        <button type="button" id="confirm-ok" class="btn btn-sm">হ্যাঁ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- প্রম্পট মডাল -->
+  <div id="prompt-modal" class="modal">
+    <div class="modal-card">
+      <div id="prompt-title" class="section-title">তথ্য দিন</div>
+      <div id="prompt-message" class="small-desc form-group"></div>
+      <div class="form-group">
+        <input type="text" id="prompt-input" class="form-control">
+      </div>
+      <div class="two-col">
+        <button type="button" id="prompt-cancel" class="btn btn-outline btn-sm">বাতিল</button>
+        <button type="button" id="prompt-ok" class="btn btn-sm">সাবমিট</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
